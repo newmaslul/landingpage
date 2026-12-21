@@ -41,7 +41,9 @@ p{margin-bottom:1.5mm}ul{margin-bottom:1mm}li{break-inside:avoid}h3{break-after:
 [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <form onsubmit="return false"><h2>פרטי ההצעה</h2>
-<fieldset><label class="w">בית ספר / לקוח<input id="school" type="text" value="" ></label><label class="">תאריך<input id="date" type="date" value="" ></label><label class="">בתוקף עד<input id="valid" type="date" value="" ></label></fieldset>
+<fieldset><label class="w">בית ספר / לקוח<input id="school" type="text" value="" ></label>
+<label>שם איש קשר<input id="cname" type="text"></label>
+<label>טלפון איש קשר<input id="cphone" type="tel" dir="ltr" style="text-align:right"></label><label class="">תאריך<input id="date" type="date" value="" ></label><label class="">בתוקף עד<input id="valid" type="date" value="" ></label></fieldset>
 <fieldset><label class="">מחיר לקבוצה לשעה (₪)<input id="price" type="number" value="360" min="0" inputmode="numeric"></label><label class="">קבוצות ביום פעילות<input id="groups" type="number" value="4" min="0" inputmode="numeric"></label><label class="">ימי פעילות בשבוע<input id="days" type="number" value="1" min="0" inputmode="numeric"></label><label class="">מספר מפגשים<input id="meet" type="number" value="10" min="0" inputmode="numeric"></label><label class="">אחוז הנחה<input id="disc" type="number" value="10" min="0" inputmode="numeric" max="100"></label><label class="">הנחה החל מ־(קבוצות ביום)<input id="from" type="number" value="4" min="0" inputmode="numeric"></label>
 <label class="w">הערות להצעה<textarea id="note" rows="2"></textarea></label></fieldset>
 <fieldset><label class="w">פורמט ה-PDF<select id="fmt" style="font:inherit;font-size:16px;padding:7px;border:1px solid #a89a7c;border-radius:4px;background:#fff"><option value="m">לנייד (וואטסאפ)</option><option value="a4">A4 להדפסה</option></select></label></fieldset><style id="pg"></style>
@@ -105,7 +107,8 @@ p{margin-bottom:1.5mm}ul{margin-bottom:1mm}li{break-inside:avoid}h3{break-after:
 
 <tr id="r-disc"><td id="o-dl" colspan="2" style="text-align:right"></td></tr>
 </table>
-<p style="margin:3mm 0;background:#f0b84a;padding:2.5mm 3mm;text-align:center;font-family:F,serif;font-weight:900;font-size:16pt">המחיר פטור ממע״מ</p><p id="o-note" style="white-space:pre-line;font-weight:700"></p>
+<p style="margin:3mm 0;background:#f0b84a;padding:2.5mm 3mm;text-align:center;font-family:F,serif;font-weight:900;font-size:16pt">המחיר פטור ממע״מ</p>
+<p id="o-contact" style="margin:3mm 0;font-size:13pt" hidden></p><p id="o-note" style="white-space:pre-line;font-weight:700"></p>
 <p style="margin-top:2mm">תשלום: שוטף + מתום חודש העבודה. בפעילות שנתית, התשלום מועבר בסיום כל חודש פעילות, על בסיס דיווח שעות חודשי.</p>
 <div class="sig"><div>עמותת מסלול חדש: חתימה וחותמת</div><div>המזמין: שם, חתימה וחותמת</div></div></div></div>
 <footer>רולי חדש <span class="n">054-4221337</span> · רונן <span class="n">054-4225112</span> · <span class="n">newmaslul@gmail.com</span> · פנינה 8, גדרה</footer></div></div>
@@ -518,7 +521,8 @@ const he=d=>d?d.split('-').reverse().join('.'):'';
 const d=new Date();$('date').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 function draw(){
  for(const k of ['school']){const o=$('o-'+k),t=$(k).value.trim();o.textContent=t;o.className=t?'':'empty'}
- $('o-date').textContent=he($('date').value);$('o-valid').textContent=$('valid').value?'בתוקף עד: '+he($('valid').value):'';
+ $('o-date').textContent=he($('date').value);
+ {const c=[$('cname').value.trim(),$('cphone').value.trim()].filter(Boolean),o=$('o-contact');o.hidden=!c.length;o.textContent='';if(c.length){const b=document.createElement('b');b.textContent='איש קשר: ';o.append(b,c[0]);if(c[1]){const t=document.createElement('bdi');t.textContent=c[1];o.append(' · ',t)}}}$('o-valid').textContent=$('valid').value?'בתוקף עד: '+he($('valid').value):'';
  const g=v('groups'),days=v('days'),m=v('meet'),p=v('price'),rate=Math.min(100,v('disc')),on=rate>0&&g>=v('from');
 $('o-price').textContent=money(p);
  $('o-scope').textContent=g+' קבוצות ביום × '+days+' ימים בשבוע × '+m+' מפגשים';
@@ -585,7 +589,7 @@ $('save').onclick=async()=>{
  $('save').disabled=false;
 };
 $('share').onclick=()=>{if(file)navigator.share({files:[file]}).catch(()=>{})};
-const ids=['school','date','valid','price','groups','days','meet','disc','from','note','fmt'];
+const ids=['school','cname','cphone','date','valid','price','groups','days','meet','disc','from','note','fmt'];
 window.claude?.hot?.snapshot?.(()=>Object.fromEntries(ids.map(i=>[i,$(i).value])));
 const restore=d=>{for(const i of ids)if(d&&d[i]!==undefined)$(i).value=d[i];draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
